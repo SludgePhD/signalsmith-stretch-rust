@@ -8,7 +8,7 @@ set -euo pipefail
 # `curl` is required.
 
 # Pinned upstream versions.
-STRETCH_VERSION="7c13c1dbbd8f80e523b4ef6f657ade7716832bd7"
+STRETCH_VERSION="1.3.0"
 LINEAR_VERSION="0.1.2"
 
 repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
