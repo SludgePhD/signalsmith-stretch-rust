@@ -45,15 +45,15 @@ impl Complex {
     pub fn norm(self) -> f32 {
         let r = self.re;
         let i = self.im;
-        r.mul_add(r, i * i)
+        madd(r, r, i * i)
     }
 
     /// `a * conjugate(b)`, matching `_impl::mul<true>(a, b)` in the C++ source.
     #[inline]
     pub fn mul_conj_second(a: Self, b: Self) -> Self {
         Self {
-            re: a.re.mul_add(b.re, a.im * b.im),
-            im: a.im.mul_add(b.re, -(a.re * b.im)),
+            re: madd(a.re, b.re, a.im * b.im),
+            im: madd(a.im, b.re, -(a.re * b.im)),
         }
     }
 }
@@ -92,8 +92,8 @@ impl Mul for Complex {
     #[inline]
     fn mul(self, rhs: Self) -> Self {
         Self {
-            re: self.re.mul_add(rhs.re, -(self.im * rhs.im)),
-            im: self.re.mul_add(rhs.im, self.im * rhs.re),
+            re: madd(self.re, rhs.re, -(self.im * rhs.im)),
+            im: madd(self.re, rhs.im, self.im * rhs.re),
         }
     }
 }
@@ -483,34 +483,34 @@ fn combine4_split<const INVERSE: bool>(
 
         for (((((((((((((((&ar, &ai), &br0), &bi0), &cr0), &ci0), &dr0), &di0), oa_r), oa_i), ob_r), ob_i), oc_r), oc_i), od_r), od_i) in ar.iter().zip(ai.iter()).zip(br0.iter()).zip(bi0.iter()).zip(cr0.iter()).zip(ci0.iter()).zip(dr0.iter()).zip(di0.iter()).zip(oa_r.iter_mut()).zip(oa_i.iter_mut()).zip(ob_r.iter_mut()).zip(ob_i.iter_mut()).zip(oc_r.iter_mut()).zip(oc_i.iter_mut()).zip(od_r.iter_mut()).zip(od_i.iter_mut()) {
             let br = if INVERSE {
-                (br0).mul_add(tb.re, (bi0) * tb.im)
+                madd(br0, tb.re, bi0 * tb.im)
             } else {
-                (br0).mul_add(tb.re, -(bi0 * tb.im))
+                madd(br0, tb.re, -(bi0 * tb.im))
             };
             let bi = if INVERSE {
-                (bi0).mul_add(tb.re, -(br0 * tb.im))
+                madd(bi0, tb.re, -(br0 * tb.im))
             } else {
-                (bi0).mul_add(tb.re, (br0) * tb.im)
+                madd(bi0, tb.re, br0 * tb.im)
             };
             let cr = if INVERSE {
-                (cr0).mul_add(tc.re, (ci0) * tc.im)
+                madd(cr0, tc.re, ci0 * tc.im)
             } else {
-                (cr0).mul_add(tc.re, -(ci0 * tc.im))
+                madd(cr0, tc.re, -(ci0 * tc.im))
             };
             let ci = if INVERSE {
-                (ci0).mul_add(tc.re, -(cr0 * tc.im))
+                madd(ci0, tc.re, -(cr0 * tc.im))
             } else {
-                (ci0).mul_add(tc.re, (cr0) * tc.im)
+                madd(ci0, tc.re, cr0 * tc.im)
             };
             let dr = if INVERSE {
-                (dr0).mul_add(td.re, (di0) * td.im)
+                madd(dr0, td.re, di0 * td.im)
             } else {
-                (dr0).mul_add(td.re, -(di0 * td.im))
+                madd(dr0, td.re, -(di0 * td.im))
             };
             let di = if INVERSE {
-                (di0).mul_add(td.re, -(dr0 * td.im))
+                madd(di0, td.re, -(dr0 * td.im))
             } else {
-                (di0).mul_add(td.re, (dr0) * td.im)
+                madd(di0, td.re, dr0 * td.im)
             };
             let ac0r = ar + cr;
             let ac0i = ai + ci;
