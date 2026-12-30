@@ -48,28 +48,6 @@ pub struct Config {
 }
 
 impl Config {
-    /// Creates a configuration from a custom block size.
-    ///
-    /// The interval size will be picked so that there is 75% overlap between blocks.
-    ///
-    /// As the stretching algorithm processes and synthesizes one block at a time, the block size
-    /// determines the latency of the algorithm.
-    ///
-    /// # Panics
-    ///
-    /// Will panic if `channels` or `block_samples` is 0.
-    #[inline]
-    pub fn from_block_size(channels: u32, block_samples: u32) -> Self {
-        assert_ne!(channels, 0, "must have at least one channel");
-        assert_ne!(block_samples, 0, "block length must not be zero");
-        Self {
-            channels,
-            block_samples,
-            interval_samples: cmp::max(1, block_samples / 4),
-            split_computation: false,
-        }
-    }
-
     /// Creates a configuration from the default preset.
     ///
     /// The default preset is tuned for quality. Also see [`Config::from_cheaper_preset`], which
@@ -107,6 +85,56 @@ impl Config {
             block_samples: cmp::max(1, (sample_rate as f32 * 0.1) as u32),
             interval_samples: cmp::max(1, (sample_rate as f32 * 0.04) as u32),
             split_computation: true,
+        }
+    }
+
+    /// Creates a configuration from a custom block size.
+    ///
+    /// The interval size will be picked so that there is 75% overlap between blocks.
+    ///
+    /// As the stretching algorithm processes and synthesizes one block at a time, the block size
+    /// determines the latency of the algorithm.
+    ///
+    /// # Panics
+    ///
+    /// Will panic if `channels` or `block_samples` is 0.
+    #[inline]
+    pub fn from_block_size(channels: u32, block_samples: u32) -> Self {
+        assert_ne!(channels, 0, "must have at least one channel");
+        assert_ne!(block_samples, 0, "block length must not be zero");
+        Self {
+            channels,
+            block_samples,
+            interval_samples: cmp::max(1, block_samples / 4),
+            split_computation: false,
+        }
+    }
+
+    /// Creates a configuration from raw block and interval sizes.
+    ///
+    /// The algorithm will process one block at a time, and the current block is moved
+    /// forward by the interval size after each step.
+    ///
+    /// # Panics
+    ///
+    /// Panics if any argument is 0, or if `interval_samples > block_samples`.
+    #[inline]
+    pub fn from_block_and_interval_size(
+        channels: u32,
+        block_samples: u32,
+        interval_samples: u32,
+    ) -> Self {
+        assert_ne!(channels, 0, "must have at least one channel");
+        assert_ne!(block_samples, 0, "block length must not be zero");
+        assert!(
+            interval_samples > 0 && interval_samples <= block_samples,
+            "interval length must be > 0 and <= block_samples"
+        );
+        Self {
+            channels,
+            block_samples,
+            interval_samples,
+            split_computation: false,
         }
     }
 
